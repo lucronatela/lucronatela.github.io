@@ -8,3 +8,11 @@ test('avisa somente no clique real no APK e não altera o download',async()=>{co
 test('visitas, links de navegação e cliques programáticos não notificam',async()=>{const c=setup();c.click(event('https://lucronatela.github.io/?page=download'));c.click({...event(),isTrusted:false});await tick();assert.equal(c.calls.length,0);});
 test('clique duplo é coalescido',async()=>{const c=setup();c.click(event());c.click(event());await tick();assert.equal(c.calls.length,2);});
 test('falha da integração não impede o link nem produz rejeição não tratada',async()=>{const c=setup(true);assert.doesNotThrow(()=>c.click(event()));await tick();assert.equal(c.calls.length,1);});
+test('avisa nos links oficiais canônicos estável e imutável',async()=>{
+  for(const url of ['https://github.com/pellegriny2020/LUCRO-NA-TELA-ATUALIZACOES/releases/latest/download/Lucro-na-Tela.apk','https://github.com/pellegriny2020/LUCRO-NA-TELA-ATUALIZACOES/releases/download/v1084/Lucro-na-Tela-Pro-v26.apk']){
+    const c=setup();c.click(event(url));await tick();assert.equal(c.calls.length,2);
+  }
+});
+test('não notifica APK de outros repositórios ou sites',async()=>{
+  const c=setup();c.click(event('https://github.com/outro/app/releases/download/v1/app.apk'));c.click(event('https://outro.example/app.apk'));await tick();assert.equal(c.calls.length,0);
+});

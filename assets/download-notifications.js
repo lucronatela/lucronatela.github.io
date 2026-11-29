@@ -33,7 +33,10 @@
     if(!link) return;
     try {
       const url = new URL(link.href, location.href);
-      if(url.hostname!=='github.com' || !url.pathname.startsWith('/pellegriny2020/pellegriny-piloto-atualizacoes/releases/download/') || !/\.apk$/i.test(url.pathname)) return;
+      const path = url.pathname.toLowerCase();
+      const repos = ['/pellegriny2020/lucro-na-tela-atualizacoes/releases/', '/pellegriny2020/pellegriny-piloto-atualizacoes/releases/'];
+      const official = repos.some(prefix => path.startsWith(prefix + 'download/') || path.startsWith(prefix + 'latest/download/'));
+      if(url.hostname!=='github.com' || !official || !/\.apk$/i.test(url.pathname)) return;
       void notifyRequest();
     } catch (_) {}
   },true);
