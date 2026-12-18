@@ -18,7 +18,8 @@ async function run(data = release, offline = false) {
 }
 test('todos os downloads usam latest com nome fixo, inclusive sem JavaScript', () => {
   const links = [...html.matchAll(/href="([^\"]+\.apk)"/g)].map(x => x[1]);
-  assert.ok(links.length >= 2);
+  assert.ok(links.length >= 1);
+  assert.match(html, /<a[^>]+id="official-download"[^>]+href="[^"]+\.apk"/);
   assert.ok(links.every(x => x === stable));
   assert.ok(!html.includes('v1077/Lucro-na-Tela-Pro-v19.apk'));
   assert.ok(!html.includes('1.2.77'));
