@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
-const stable = 'https://github.com/pellegriny2020/LUCRO-NA-TELA-ATUALIZACOES/releases/latest/download/Lucro-na-Tela.apk';
+const stable = 'https://play.google.com/store/apps/details?id=br.app.lucronatela';
 const source = fs.readFileSync('assets/official-download.js', 'utf8');
 const html = fs.readFileSync('index.html', 'utf8');
 const release = {name: 'Lucro na Tela 1.2.85', tag_name: 'v1085', draft: false, prerelease: false,
@@ -16,13 +16,12 @@ async function run(data = release, offline = false) {
   await new Promise(resolve => setImmediate(resolve));
   return text.textContent;
 }
-test('todos os downloads usam latest com nome fixo, inclusive sem JavaScript', () => {
-  const links = [...html.matchAll(/href="([^\"]+\.apk)"/g)].map(x => x[1]);
-  assert.ok(links.length >= 1);
-  assert.match(html, /<a[^>]+id="official-download"[^>]+href="[^"]+\.apk"/);
-  assert.ok(links.every(x => x === stable));
-  assert.ok(!html.includes('v1077/Lucro-na-Tela-Pro-v19.apk'));
-  assert.ok(!html.includes('1.2.77'));
+test('os quatro botões, rodapé e assinatura abrem a ficha oficial mesmo sem JS', () => {
+  assert.equal(html.split('href="' + stable + '"').length - 1, 6);
+  for (const id of ['official-download', 'subscribe']) {
+    assert.ok(html.split('id="'+id+'"')[1].split('>')[0].includes('href="'+stable+'"'));
+  }
+  assert.doesNotMatch(html, /href="[^"]+\.apk"|PLAY_STORE_LIVE|href="#download"/);
 });
 test('mostra a versão de uma release oficial canônica com APK disponível', async () => {
   assert.equal(await run(), 'Versão 1.2.85 para Android');
